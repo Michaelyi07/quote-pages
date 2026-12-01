@@ -17,14 +17,13 @@ Command: `npx tsc -p tsconfig.json`
 Command: `npx vitest run`
 
 ```
-[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90m<repo-path>[39m
- [32m✓[39m tests/quote-edit.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 2736[2mms[22m[39m
-   [33m[2m✓[22m[39m AC1 preview debounce (fake timers)[2m > [22msends exactly 1 preview request for a burst of rapid quantity changes [33m 582[2mms[22m[39m
-   [33m[2m✓[22m[39m AC1 preview debounce (fake timers)[2m > [22msends no preview request before 500 ms has elapsed [33m 408[2mms[22m[39m
-   [33m[2m✓[22m[39m Edge: reject requires a non-empty reason[2m > [22mconfirm stays disabled until a reason is entered [33m 891[2mms[22m[39m
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/WorkBuddyProjects/clawhunt/deliverables/1982_quote_pages[39m
+ [32m✓[39m tests/quote-edit.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 2421[2mms[22m[39m
+   [33m[2m✓[22m[39m AC1 preview debounce (fake timers)[2m > [22msends exactly 1 preview request for a burst of rapid quantity changes [33m 521[2mms[22m[39m
+   [33m[2m✓[22m[39m Edge: reject requires a non-empty reason[2m > [22mconfirm stays disabled until a reason is entered [33m 880[2mms[22m[39m
 [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
 [2m      Tests [22m [1m[32m11 passed[39m[22m[90m (11)[39m
-[2m   Duration [22m 37.60s[2m (transform 12.84s, setup 700ms, collect 29.94s, tests 2.74s, environment 3.21s, prepare 353ms)[22m
+[2m   Duration [22m 35.10s[2m (transform 12.47s, setup 487ms, collect 28.78s, tests 2.42s, environment 2.44s, prepare 373ms)[22m
 ```
 
 Full raw output: evidence/vitest_output.txt (in repo).

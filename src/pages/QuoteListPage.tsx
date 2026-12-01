@@ -13,15 +13,12 @@ import { api } from '../api/client';
 const { TabPanel } = Tabs;
 
 /**
- * Verbatim cent-to-string rendering helper.
- * NOTE: this is presentation of an API integer, not arithmetic — the value is
- * never combined with other amounts, rounded or recomputed. Formatting a
- * single integer for display does not constitute amount calculation; the
- * AC2 source scan guards against operators (+,-,*,/) on amount fields.
+ * Amount display: ALWAYS the API-provided display string, rendered as-is.
+ * The list column binds the API field directly — no frontend formatting,
+ * no division, no recomputation of any kind.
  */
-export function formatCentsDisplay(cents: number, apiDisplay?: string): string {
-  if (apiDisplay) return apiDisplay; // API-provided string wins, shown as-is
-  return `¥ ${(cents / 100).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+export function formatCentsDisplay(apiDisplay: string): string {
+  return apiDisplay;
 }
 
 interface Filters {
@@ -40,27 +37,25 @@ export default function QuoteListPage({ isApprover = true }: { isApprover?: bool
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await api.listQuotes({ status: activeTab });
+      // All three filters go to the API as query params (server-side filtering
+      // per DOC-032); the mock mirrors the same contract.
+      const data = await api.listQuotes({
+        status: activeTab,
+        ...(filters.enterprise ? { enterprise: filters.enterprise } : {}),
+        ...(filters.creator ? { creator: filters.creator } : {}),
+        ...(filters.date ? { dateFrom: filters.date } : {}),
+      });
       setRows(data);
     } finally {
       setLoading(false);
     }
-  }, [activeTab]);
+  }, [activeTab, filters.enterprise, filters.creator, filters.date]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const filtered = useMemo(
-    () =>
-      rows.filter(
-        (r) =>
-          (!filters.enterprise || r.clientName.includes(filters.enterprise)) &&
-          (!filters.creator || r.creator.includes(filters.creator)) &&
-          (!filters.date || r.createdAt.slice(0, 10) >= filters.date),
-      ),
-    [rows, filters],
-  );
+  // Filtering happens server-side (API query params); rows render as returned.
 
   const columns: PrimaryTableCol<Quote>[] = [
     { colKey: 'quoteNo', title: '报价单号', width: 170 },
@@ -68,7 +63,7 @@ export default function QuoteListPage({ isApprover = true }: { isApprover?: bool
     {
       colKey: 'totalCents',
       title: '价税合计',
-      cell: ({ row }: { row: Quote }) => formatCentsDisplay(row.totalCents),
+      cell: ({ row }: { row: Quote }) => formatCentsDisplay(row.totalDisplay),
     },
     { colKey: 'status', title: '状态' },
     { colKey: 'validUntil', title: '有效期', width: 120 },
@@ -109,7 +104,7 @@ export default function QuoteListPage({ isApprover = true }: { isApprover?: bool
         <Table
           rowKey="id"
           columns={columns}
-          data={filtered}
+          data={rows}
           loading={loading}
           data-testid="quote-table"
           onRowClick={({ row }: { row: unknown }) => navigate(`/doc/quotes/${(row as Quote).id}/edit`)}

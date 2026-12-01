@@ -22,8 +22,10 @@ export interface QuoteLine {
   serviceName: string;
   category: string;
   quantity: number;
-  unitPriceCents: number; // API cents, displayed as-is
-  lineTotalCents: number; // API cents, displayed as-is
+  unitPriceCents: number; // API cents
+  lineTotalCents: number; // API cents
+  unitPriceDisplay: string; // API-provided display string, rendered as-is
+  lineTotalDisplay: string; // API-provided display string, rendered as-is
   discountRuleId?: string;
   discountRuleName?: string;
   discountAmountCents?: number; // API cents
@@ -51,7 +53,8 @@ export interface Quote {
   createdAt: string;
   ruleVersion: string;
   lines: QuoteLine[];
-  totalCents: number; // API cents, displayed as-is (价税合计)
+  totalCents: number; // API cents
+  totalDisplay: string; // API-provided display string for 价税合计, rendered as-is
   calcTrace: CalcTraceEntry[];
 }
 
@@ -66,6 +69,7 @@ export interface QuotePreviewRequest {
 export interface QuotePreviewResponse {
   ruleVersion: string;
   lines: QuoteLine[];
-  totalCents: number; // API cents, displayed as-is
+  totalCents: number; // API cents
+  totalDisplay: string; // API-provided display string, rendered as-is
   calcTrace: CalcTraceEntry[];
 }

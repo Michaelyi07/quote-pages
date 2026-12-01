@@ -31,7 +31,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export interface QuoteApi {
-  listQuotes(params: Record<string, string>): Promise<Quote[]>;
+  listQuotes(params: { status?: string; enterprise?: string; creator?: string; dateFrom?: string }): Promise<Quote[]>;
   getQuote(id: string): Promise<Quote>;
   preview(req: QuotePreviewRequest): Promise<QuotePreviewResponse>;
   submitForApproval(id: string, force?: boolean): Promise<SubmitResult>;
@@ -53,6 +53,7 @@ export const mockApi: QuoteApi = {
       if (params.status && q.status !== params.status) return false;
       if (params.enterprise && !q.clientName.includes(params.enterprise)) return false;
       if (params.creator && !q.creator.includes(params.creator)) return false;
+      if (params.dateFrom && q.createdAt.slice(0, 10) < params.dateFrom) return false;
       return true;
     });
   },

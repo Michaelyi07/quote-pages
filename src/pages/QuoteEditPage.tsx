@@ -19,11 +19,30 @@ const { Panel: CollapsePanel } = Collapse;
 
 export const PREVIEW_DEBOUNCE_MS = 500;
 
-const SERVICE_OPTIONS = [
-  { value: 'svc-01', label: '独立办公室工位·月（办公空间）' },
-  { value: 'svc-02', label: '会议室·小时包（会议服务）' },
-  { value: 'svc-03', label: '注册地址挂靠·年（增值服务）' },
+/**
+ * Service items from the currently effective rules table, grouped by category
+ * (order text: 从当前生效规则表按类别选择服务项). In production this list comes
+ * from the rules-table endpoint (mock swap point in README); the tDesign
+ * Select optionGroup renders the category grouping.
+ */
+export const SERVICE_CATALOG_BY_CATEGORY: { category: string; items: { value: string; label: string }[] }[] = [
+  {
+    category: '办公空间',
+    items: [{ value: 'svc-01', label: '独立办公室工位·月' }],
+  },
+  {
+    category: '会议服务',
+    items: [{ value: 'svc-02', label: '会议室·小时包' }],
+  },
+  {
+    category: '增值服务',
+    items: [{ value: 'svc-03', label: '注册地址挂靠·年' }],
+  },
 ];
+
+const SERVICE_OPTIONS = SERVICE_CATALOG_BY_CATEGORY.flatMap((g) =>
+  g.items.map((it) => ({ ...it, group: g.category })),
+);
 
 const TIER_OPTIONS = ['标准会员', '金牌会员', '铂金会员'].map((t) => ({ value: t, label: t }));
 
@@ -106,8 +125,8 @@ export default function QuoteEditPage({ quoteId, isApprover }: EditPageProps) {
   const lineColumns = [
     { colKey: 'serviceName', title: '服务项' },
     { colKey: 'quantity', title: '数量', width: 80 },
-    { colKey: 'unitPriceCents', title: '单价（分）', cell: ({ row }: { row: QuoteLine }) => <span data-testid="cell-amount">{row.unitPriceCents}</span> },
-    { colKey: 'lineTotalCents', title: '行小计（分）', cell: ({ row }: { row: QuoteLine }) => <span data-testid="cell-amount">{row.lineTotalCents}</span> },
+    { colKey: 'unitPriceDisplay', title: '单价', cell: ({ row }: { row: QuoteLine }) => <span data-testid="cell-amount">{row.unitPriceDisplay}</span> },
+    { colKey: 'lineTotalDisplay', title: '行小计', cell: ({ row }: { row: QuoteLine }) => <span data-testid="cell-amount">{row.lineTotalDisplay}</span> },
   ];
 
   const doSubmit = async (force: boolean) => {
@@ -142,6 +161,10 @@ export default function QuoteEditPage({ quoteId, isApprover }: EditPageProps) {
             filterable
             options={enterpriseOptions}
             onSearch={(kw) => setEnterpriseQuery(String(kw ?? ''))}
+            onChange={(v) => {
+              // 二选一：选定会员企业后清空意向客户名称（订单原文：选择会员企业……或填写意向客户名称）。
+              if (v) setIntendedName('');
+            }}
             placeholder="搜索 S2-CRM 企业"
             clearable
           />
@@ -211,26 +234,30 @@ export default function QuoteEditPage({ quoteId, isApprover }: EditPageProps) {
           添加服务项
         </Button>
 
-        <div data-testid="preview-panel">
-          <Table rowKey="serviceItemId" columns={lineColumns} data={preview?.lines ?? []} />
-          <div data-testid="total-amount">
-            价税合计（分）：{preview ? <span>{preview.totalCents}</span> : '—'}
+        {/* 右侧明细与合计（订单：右侧显示明细与合计，并可展开计价依据）。 */}
+        <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+          <div style={{ flex: 1 }} />
+          <div data-testid="preview-panel" style={{ flex: 1, minWidth: 380 }}>
+            <Table rowKey="serviceItemId" columns={lineColumns} data={preview?.lines ?? []} />
+            <div data-testid="total-amount">
+              价税合计：{preview ? <span data-testid="total-display">{preview.totalDisplay}</span> : '—'}
+            </div>
+            <Collapse>
+              <CollapsePanel value="calc-trace" header="计价依据">
+                <Table
+                  rowKey="ruleId"
+                  data-testid="calc-trace-table"
+                  columns={[
+                    { colKey: 'ruleName', title: '命中规则' },
+                    { colKey: 'matchExpression', title: '匹配条件' },
+                    { colKey: 'intermediateValue', title: '中间值' },
+                    { colKey: 'contributionCents', title: '贡献（分）' },
+                  ]}
+                  data={calcTrace}
+                />
+              </CollapsePanel>
+            </Collapse>
           </div>
-          <Collapse>
-            <CollapsePanel value="calc-trace" header="计价依据">
-              <Table
-                rowKey="ruleId"
-                data-testid="calc-trace-table"
-                columns={[
-                  { colKey: 'ruleName', title: '命中规则' },
-                  { colKey: 'matchExpression', title: '匹配条件' },
-                  { colKey: 'intermediateValue', title: '中间值' },
-                  { colKey: 'contributionCents', title: '贡献（分）' },
-                ]}
-                data={calcTrace}
-              />
-            </CollapsePanel>
-          </Collapse>
         </div>
 
         <Space>

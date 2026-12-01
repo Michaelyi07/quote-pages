@@ -34,9 +34,12 @@ const previewResponse: QuotePreviewResponse = {
       quantity: 6,
       unitPriceCents: 120000,
       lineTotalCents: 720000,
+      unitPriceDisplay: '¥ 1,200.00',
+      lineTotalDisplay: '¥ 7,200.00',
     },
   ],
   totalCents: 872000,
+  totalDisplay: '¥ 8,720.00',
   calcTrace: [
     {
       ruleId: 'R-20H',
@@ -133,9 +136,9 @@ describe('AC2 amounts from API only', () => {
     const { advance } = mountWithTimers({ isApprover: true });
     await advance(500);
     const totals = screen.getAllByTestId('cell-amount').map((el) => el.textContent);
-    expect(totals).toContain('120000'); // unit price verbatim
-    expect(totals).toContain('720000'); // line total verbatim
-    expect(screen.getByTestId('total-amount').textContent).toContain('872000');
+    expect(totals).toContain('¥ 1,200.00'); // API display string verbatim
+    expect(totals).toContain('¥ 7,200.00'); // API display string verbatim
+    expect(screen.getByTestId('total-display').textContent).toBe('¥ 8,720.00');
     vi.useRealTimers();
   });
 });
@@ -158,7 +161,7 @@ describe('AC2 source scan: no amount arithmetic in page code', () => {
         if (/formatCentsDisplay/.test(line)) return;
         // Operator must directly touch an amount identifier (adjacent, no prose
         // false positives like `=>`): e.g. totalCents/100, a.total + b.total.
-        const AMT = '(?:totalCents|unitPriceCents|lineTotalCents|discountAmountCents|contributionCents)';
+        const AMT = '(?:totalCents|unitPriceCents|lineTotalCents|discountAmountCents|contributionCents|totalDisplay|unitPriceDisplay|lineTotalDisplay)';
         const opTouch = new RegExp(`${AMT}\\s*[+\\-*/]|[+\\-*/]\\s*${AMT}`);
         if (opTouch.test(line)) {
           offenders.push(`${f}:${i + 1}: ${line.trim()}`);
