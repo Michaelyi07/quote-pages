@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 evidence/precheck_result_*.json
 *.log
+pytest.ini
+tests/__init__.py
+verify_gates.py
+evidence/
