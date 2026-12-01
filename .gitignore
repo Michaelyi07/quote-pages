@@ -8,3 +8,4 @@ pytest.ini
 tests/__init__.py
 verify_gates.py
 evidence/submit_*.py
+evidence/solution_text.txt

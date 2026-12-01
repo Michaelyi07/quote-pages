@@ -2,7 +2,7 @@ Solution — Quotation list, edit with debounced pricing preview and approval pa
 
 Public repo (anonymously retrievable, contains every file named below):
 https://github.com/Michaelyi07/quote-pages
-Commit: 5417a78 (full SHA 5417a78d879ade1a99355fb48bc8a55e412cc11a, pushed 2026-12-01).
+Commit: 4b0e6fb (full SHA 4b0e6fb085d047fb4cdc8610eb082ac8d2896fb3, pushed 2026-12-01).
 
 ## Deliverables (all in the repo, each verifiable via the GitHub tree)
 
