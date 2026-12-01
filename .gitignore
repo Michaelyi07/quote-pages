@@ -7,4 +7,4 @@ evidence/precheck_result_*.json
 pytest.ini
 tests/__init__.py
 verify_gates.py
-evidence/
+evidence/submit_*.py

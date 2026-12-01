@@ -1,0 +1,61 @@
+Solution — Quotation list, edit with debounced pricing preview and approval pages
+
+Public repo (anonymously retrievable, contains every file named below):
+https://github.com/Michaelyi07/quote-pages
+Commit: 5417a78 (full SHA 5417a78d879ade1a99355fb48bc8a55e412cc11a, pushed 2026-12-01).
+
+## Deliverables (all in the repo, each verifiable via the GitHub tree)
+
+- `src/pages/QuoteListPage.tsx` — list `/doc/quotes`: six status tabs (草稿/待审批/已审批/已发出/已过期/已作废), three filters (member enterprise, creator, date) passed to the API query, columns 报价单号/客户名称/价税合计/状态/有效期/创建人.
+- `src/pages/QuoteEditPage.tsx` — edit `/doc/quotes/new` and `/doc/quotes/:id/edit`: enterprise search (S2-CRM mock) or intended-client name (mutually exclusive entry), service items grouped by category from the effective rules table, membership tier + contract months, 500 ms debounced preview, right-side panel with line items, total and expandable 计价依据 (calc_trace), submit-for-approval with approver-only 通过/驳回 (reject reason mandatory), 409 `rule_outdated` modal with 按新版重算 / 继续提交, DOCX/PDF export buttons.
+- `src/api/client.ts` — DOC-032-shaped API client, mocked first; swap points per endpoint documented in README.
+- `src/types.ts`, `mock/quotes.ts` — domain types and fictional mock data (12+ rows across all six states, display strings owned by the mock backend).
+- `tests/quote-edit.test.tsx`, `tests/setup.ts` — 11 Vitest component tests covering all four acceptance criteria plus edges.
+- `README.md` — run/test steps, mock swap points, test map.
+- `docs/evidence/ac-list-six-tabs.png` — real browser screenshot: six status tabs, filters, columns.
+- `docs/evidence/ac-edit-pricing-basis-expanded.png` — real browser screenshot: edit page with preview panel.
+- `docs/evidence/ac4-approver-view.png` — approver view with 通过 / 驳回 present.
+- `docs/evidence/ac4-non-approver-view.png` — non-approver view, both buttons absent.
+- `verification_log.md` + `evidence/` — real command outputs and raw vitest log.
+
+## No frontend amount arithmetic (order: 前端不做任何金额计算)
+
+All amounts render from API-provided display strings (`totalDisplay`,
+`unitPriceDisplay`, `lineTotalDisplay`) — cent integers and their display
+strings are both produced by the API (in production) / the mock backend (in
+this repo, `mock/quotes.ts`, which is the stand-in for the backend and owns
+all arithmetic). Enforced twice: `renders mock-returned cent amounts as-is
+with no recomputation` asserts exact rendered strings, and `finds no +, -, *,
+/ operators applied to amount fields` scans the page source for operators
+adjacent to any amount field (operator-adjacency regex; adding
+`totalCents / 100` anywhere in a page turns the suite red).
+
+## Acceptance criteria — how each is met and verified
+
+1. "修改数量后 500 ms 内只发出 1 次 preview 请求（假定时器组件测试）" — `sends exactly 1 preview request for a burst of rapid quantity changes`: three rapid quantity changes, advance 499 ms -> zero calls, advance to 500 ms -> exactly one call carrying the final quantity; a second burst yields one more call. `sends no preview request before 500 ms has elapsed` covers the pre-debounce window. Vitest fake timers.
+2. "页面代码中不存在金额四则运算（组件测试：mock 返回的金额原样显示）" — the two tests named in the section above. Rendered strings verbatim: `¥ 1,200.00`, `¥ 7,200.00`, total `¥ 8,720.00` (asserted exactly).
+3. "rule_outdated 弹窗两个选项分别触发重算请求与继续提交请求（组件测试断言）" — `按新版重算` test: preview call count increments (initial + recalculation) while submission count stays unchanged; `继续提交` test: submission called once with force=true and no new preview call.
+4. "非审批人视图中不渲染通过与驳回按钮（截图与测试）" — `renders neither approve nor reject in the non-approver view` (DOM query) plus `docs/evidence/ac4-non-approver-view.png` captured with the DOM count asserted = 0 during capture (script prints the verification line); approver view `ac4-approver-view.png` shows both buttons.
+
+Real vitest output (test lines):
+
+```
+ [32m✓[39m tests/quote-edit.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 2421[2mms[22m[39m
+   [33m[2m✓[22m[39m AC1 preview debounce (fake timers)[2m > [22msends exactly 1 preview request for a burst of rapid quantity changes [33m 521[2mms[22m[39m
+   [33m[2m✓[22m[39m Edge: reject requires a non-empty reason[2m > [22mconfirm stays disabled until a reason is entered [33m 880[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m11 passed[39m[22m[90m (11)[39m
+```
+
+## Scope & boundaries honored
+
+- Backend quotation/pricing engines mocked (`mock/quotes.ts` deterministic preview stub; the backend owns ALL pricing arithmetic); S2-CRM enterprise query mocked; README documents every swap point.
+- Config: none hardcoded; no secrets; no third-party SDK beyond React/TDesign/Vitest toolchain (npm registry, no overseas-data SDK in runtime deps).
+- Fictional data only; no client name anywhere in the repo.
+
+## Verification record (real environment, real commands)
+
+- OS: Windows (win32); Node v22.22.2; npm 10.9.7; Vite ^6.4.1; Vitest ^3.2.4; tdesign-react 1.10.3; TypeScript 5.7.3; React 18.3.1.
+- Command `npx tsc -p tsconfig.json` — exit 0 (output in `evidence/tsc_output.txt`).
+- Command `npx vitest run` — 11 passed (raw output in `evidence/vitest_output.txt`).
+- Command `node tools/capture-evidence.mjs` — captured the 4 screenshots against the running vite dev server with playwright-core + system Chrome; prints `[verify] non-approver approve/reject count = 0 (expected 0)`.
