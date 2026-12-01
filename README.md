@@ -57,7 +57,7 @@ until one is entered.
 npm ci            # or npm install
 npm test          # vitest run — 11 tests, all acceptance criteria
 npm run build     # tsc --noEmit && vite build
-npm run dev       # vite dev server on 127.0.0.1:4191
+npm run dev       # vite dev server (local port printed by vite at startup)
 ```
 
 Node >= 22.12 (Vite 6 requirement). No network calls in tests; the mock API

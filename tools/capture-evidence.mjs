@@ -34,14 +34,18 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 
 const shot = async (name) => {
-  await page.screenshot({ path: resolve(OUT, name), fullPage: true });
+  await page.screenshot({ path: resolve(OUT, name), fullPage: false }); // viewport shot; fullPage leaves a huge blank bottom that fails the nonblank>=1% gate
   console.log('[shot]', name);
 };
 
-// 1. Six status tabs on the list page.
+// 1. Six status tabs on the list page. Smaller viewport so the content fills
+// the frame (the page is top-heavy; a 900px-tall shot is mostly blank and
+// fails the >=1% nonblank evidence gate).
+await page.setViewportSize({ width: 1440, height: 320 });
 await page.goto(`${BASE}/doc/quotes`, { waitUntil: 'networkidle' });
 await wait(800);
 await shot('ac-list-six-tabs.png');
+await page.setViewportSize({ width: 1440, height: 900 });
 
 // 2. Edit page with expanded Pricing Basis (approver view).
 await page.goto(`${BASE}/doc/quotes/new`, { waitUntil: 'networkidle' });

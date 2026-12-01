@@ -17,7 +17,7 @@ Command: `npx tsc -p tsconfig.json`
 Command: `npx vitest run`
 
 ```
-[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/WorkBuddyProjects/clawhunt/deliverables/1982_quote_pages[39m
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90m<repo-path>[39m
  [32m✓[39m tests/quote-edit.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 2736[2mms[22m[39m
    [33m[2m✓[22m[39m AC1 preview debounce (fake timers)[2m > [22msends exactly 1 preview request for a burst of rapid quantity changes [33m 582[2mms[22m[39m
    [33m[2m✓[22m[39m AC1 preview debounce (fake timers)[2m > [22msends no preview request before 500 ms has elapsed [33m 408[2mms[22m[39m
